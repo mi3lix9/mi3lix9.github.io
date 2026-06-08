@@ -1,0 +1,76 @@
+---
+import type { Repo } from "../lib/github";
+import { langColor } from "../lib/github";
+
+interface Props {
+  repo: Repo;
+  noDescription: string;
+}
+const { repo, noDescription } = Astro.props;
+const dot = (repo.language && langColor[repo.language]) || "var(--color-accent)";
+
+function pretty(name: string) {
+  return name.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+---
+
+<a
+  href={repo.url}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-reveal
+  class="group relative flex flex-col rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-accent)]/60 hover:bg-[var(--color-bg-soft)] hover:shadow-[0_8px_30px_-12px_rgba(99,102,241,0.45)]"
+>
+  <div class="flex items-start justify-between gap-3">
+    <h3
+      class="font-semibold text-[var(--color-fg)] group-hover:text-[var(--color-accent-soft)] transition-colors"
+    >
+      {pretty(repo.name)}
+    </h3>
+    <svg
+      class="h-4 w-4 shrink-0 text-[var(--color-faint)] opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-[var(--color-accent-soft)]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path d="M7 17L17 7M17 7H8M17 7v9" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <p class="mt-2 flex-1 text-sm leading-relaxed text-[var(--color-muted)]">
+    {repo.description ?? noDescription}
+  </p>
+
+  <div class="mt-4 flex items-center gap-4 text-xs text-[var(--color-faint)]">
+    {
+      repo.language && (
+        <span class="flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-full" style={`background:${dot}`} />
+          {repo.language}
+        </span>
+      )
+    }
+    {
+      repo.stars > 0 && (
+        <span class="flex items-center gap-1">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.8L12 17.3 5.8 20.9l1.6-6.8L2.2 8.9l6.9-.6z" />
+          </svg>
+          {repo.stars}
+        </span>
+      )
+    }
+    {
+      repo.forks > 0 && (
+        <span class="flex items-center gap-1">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="12" cy="18" r="2.5" />
+            <path d="M6 8.5v3a3 3 0 003 3h6a3 3 0 003-3v-3M12 15.5v-1" stroke-linecap="round" />
+          </svg>
+          {repo.forks}
+        </span>
+      )
+    }
+  </div>
+</a>
